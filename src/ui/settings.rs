@@ -31,6 +31,7 @@ use std::time::Instant;
 pub(super) enum Page {
     Appearance,
     General,
+    Voice,
     Simulator,
     LaunchMonitor,
     Putting,
@@ -42,9 +43,10 @@ pub(super) enum Page {
 }
 
 impl Page {
-    pub(super) const ALL: [Page; 10] = [
+    pub(super) const ALL: [Page; 11] = [
         Page::Appearance,
         Page::General,
+        Page::Voice,
         Page::Simulator,
         Page::LaunchMonitor,
         Page::Putting,
@@ -59,6 +61,7 @@ impl Page {
         match self {
             Self::Appearance => "Appearance",
             Self::General => "General",
+            Self::Voice => "Voice",
             Self::Simulator => "Simulator",
             Self::LaunchMonitor => "Launch Monitor",
             Self::Putting => "Webcam Putting",
@@ -73,7 +76,7 @@ impl Page {
     /// The small muted label of the sidebar group the page sits in.
     fn group(self) -> &'static str {
         match self {
-            Self::Appearance | Self::General => "GENERAL",
+            Self::Appearance | Self::General | Self::Voice => "GENERAL",
             Self::Simulator | Self::LaunchMonitor | Self::Putting => "DEVICES",
             Self::ShotsStorage | Self::Replay | Self::LastShot => "SHOTS & VIDEO",
             Self::Phone => "CONNECT",
@@ -101,6 +104,7 @@ impl Page {
         let mut paths: Vec<&'static str> = match self {
             Self::Appearance => APPEARANCE_RESTORE.to_vec(),
             Self::General => GENERAL_RESTORE.to_vec(),
+            Self::Voice => crate::voice::settings::RESTORE_PATHS.to_vec(),
             Self::Simulator => SIMULATOR_RESTORE.to_vec(),
             Self::LaunchMonitor => LAUNCH_MONITOR_RESTORE
                 .iter()
@@ -201,6 +205,33 @@ impl Page {
                         "Phone remote",
                         CardOpts::default(),
                         |ui, app| render_remote_card(app, ui, state),
+                    );
+                },
+            ),
+            Self::Voice => page_columns(
+                ui,
+                app,
+                |ui, app| {
+                    card(ui, app, state, "Voice", CardOpts::default(), |ui, app| {
+                        crate::ui::voice::render_main_card(app, ui, state)
+                    });
+                    card(
+                        ui,
+                        app,
+                        state,
+                        "How it sounds",
+                        CardOpts::default(),
+                        |ui, app| crate::ui::voice::render_sound_card(app, ui, state),
+                    );
+                },
+                |ui, app| {
+                    card(
+                        ui,
+                        app,
+                        state,
+                        "Stats to read",
+                        CardOpts::default(),
+                        |ui, app| crate::ui::voice::render_stats_card(app, ui, state),
                     );
                 },
             ),
@@ -5232,6 +5263,9 @@ fn merge_settings_draft(target: &mut AppSettings, draft: &AppSettings) {
     // Home cards: the two lists, their densities and the cards state.
     target.home_panels = draft.home_panels.clone();
 
+    // Voice: every key is edited on its page.
+    target.voice = draft.voice.clone();
+
     // Video (preserve alignment_overlay_enabled; alignment_gate_enabled is
     // applied by the Alignment section as soon as it is toggled)
     target.video.auto_download_shot_videos = draft.video.auto_download_shot_videos;
@@ -5590,8 +5624,8 @@ mod tests {
             Page::LaunchMonitor
         );
         assert_eq!(page(SectionPlacement::AfterVideo), Page::Replay);
-        // The sidebar always lists the same ten pages, whatever the monitor.
-        assert_eq!(Page::ALL.len(), 10);
+        // The sidebar always lists the same eleven pages, whatever the monitor.
+        assert_eq!(Page::ALL.len(), 11);
         for (i, page) in Page::ALL.iter().enumerate() {
             assert_eq!(page.index(), i);
         }

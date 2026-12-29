@@ -57,6 +57,8 @@ fn strip(app: &mut AppShell, ctx: &egui::Context, state: &UiState) {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     bar_window_buttons_reserve(app, ui);
+                    // The voice's quick mute, as every layout carries it.
+                    super::super::voice::speaker_button(&app.ctx, ui, state);
                     // Settings is the Settings page itself, never a menu; the
                     // layout choice is a row on that page.
                     if theme::pill_tab_button(

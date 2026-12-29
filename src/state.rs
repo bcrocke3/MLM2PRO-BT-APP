@@ -825,6 +825,9 @@ pub struct SharedContext {
     /// What this start found about an update restart (see `update_restart`);
     /// taken once the restarted app is up.
     update_restart: Arc<Mutex<Option<crate::update_restart::Startup>>>,
+    /// Spoken shot stats (`src/voice/`). Silent until `voice::start` runs,
+    /// which only the GUI run does.
+    pub voice: crate::voice::Voice,
 }
 
 /// The port and connection a phone-triggered update restarts the page on.
@@ -914,6 +917,7 @@ impl SharedContext {
             remote_init: Arc::new(Mutex::new(())),
             web_override: Arc::new(Mutex::new(None)),
             update_restart: Arc::new(Mutex::new(Some(restart))),
+            voice: crate::voice::Voice::default(),
         };
         // The shot store's ordered worker: one thread drains the queue, so
         // every disk write happens in arrival order and no shot path waits
@@ -1634,6 +1638,9 @@ impl SharedContext {
     /// — only an explicit user delete removes it.
     pub fn record_shot(&self, shot: ShotRecord) {
         let number = shot.shot_number;
+        // Every live shot passes here, and only live shots: the voice reads
+        // it (or says it was not read) from this one place.
+        self.voice.shot_recorded(&shot);
         self.push_shot(shot.clone());
         let grouped = self.read_ui(|ui| ui.settings.video.group_shots_by_session);
         let at = SystemTime::now();

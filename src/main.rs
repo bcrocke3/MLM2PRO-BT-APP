@@ -47,6 +47,7 @@ mod update_marker;
 mod update_restart;
 mod updates;
 mod video;
+mod voice;
 mod web;
 
 use std::path::PathBuf;
@@ -872,6 +873,8 @@ fn main() -> eframe::Result<()> {
 
     let backend_handle =
         runtime.spawn(backend::run(ctx.clone(), cmd_rx, BackendOptions::default()));
+    // Spoken shot stats: part of the app the player already opens.
+    voice::start(&ctx, runtime.handle());
 
     // The main window's chrome follows the "Hide the title bar" setting as
     // it was saved: the window is opened with it, and a change applies after

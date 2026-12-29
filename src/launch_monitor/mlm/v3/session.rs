@@ -1611,7 +1611,7 @@ impl Session {
         )));
         if shot.valid_shot != Some(true) {
             out.push(Output::Log(format!("shot not valid: {data}")));
-            out.push(notice("The launch monitor could not read that shot."));
+            out.push(notice(SHOT_NOT_READ_NOTICE));
             return;
         }
         self.flush_shot(now, out);
@@ -1691,7 +1691,7 @@ impl Session {
         }
         if self.processing.is_some_and(|at| now >= at) {
             self.processing = None;
-            out.push(notice("No shot data arrived for that swing."));
+            out.push(notice(NO_SHOT_DATA_NOTICE));
         }
         if let Some(pending) = self.pending.take_if(|p| now >= p.deadline) {
             out.push(Output::Log(format!(
@@ -1780,6 +1780,16 @@ impl Session {
             })
             .collect()
     }
+}
+
+/// The two notices of a swing that gave no shot. The voice says "Shot not
+/// read" for them (see [`is_shot_not_read_notice`]).
+pub const SHOT_NOT_READ_NOTICE: &str = "The launch monitor could not read that shot.";
+pub const NO_SHOT_DATA_NOTICE: &str = "No shot data arrived for that swing.";
+
+/// Whether a notice says that a swing gave no shot.
+pub fn is_shot_not_read_notice(text: &str) -> bool {
+    text == SHOT_NOT_READ_NOTICE || text == NO_SHOT_DATA_NOTICE
 }
 
 fn notice(text: &str) -> Output {

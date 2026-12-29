@@ -704,7 +704,13 @@ impl Shared {
                 // the stored shot — the simulator hears nothing more.
                 self.attach_late_club(&club);
             }
-            Output::Notice(text) => self.ctx.show_snackbar(self.identity.brand(&text), 5),
+            Output::Notice(text) => {
+                // A swing that gave no shot: the voice says so as well.
+                if super::session::is_shot_not_read_notice(&text) {
+                    self.ctx.voice.shot_not_read();
+                }
+                self.ctx.show_snackbar(self.identity.brand(&text), 5)
+            }
             Output::Warn(text) => self.log_line(LogLevel::Warning, &format!("MLM2XPRO: {text}")),
             Output::Log(text) => self.log_line(LogLevel::Debug, &format!("MLM2XPRO: {text}")),
             Output::Info(text) => self.log_line(LogLevel::Info, &format!("MLM2XPRO: {text}")),

@@ -3760,6 +3760,25 @@ pub const EXCLUDED: &[(&str, &str)] = &[
     // (58c5342); no row on the desktop or the phone, the key stays in
     // Settings.json.
     ("/Web/StatusApiIntervalMs", R_WEB),
+    // Reason 5: the voice plays on the computer's own speaker, and its
+    // settings are picked by ear there (Test voice, the installed voices).
+    ("/Voice/Enabled", R_PC),
+    ("/Voice/Stats/Club", R_PC),
+    ("/Voice/Stats/BallSpeed", R_PC),
+    ("/Voice/Stats/ClubSpeed", R_PC),
+    ("/Voice/Stats/SmashFactor", R_PC),
+    ("/Voice/Stats/Carry", R_PC),
+    ("/Voice/Stats/Total", R_PC),
+    ("/Voice/Stats/Offline", R_PC),
+    ("/Voice/Stats/LaunchAngle", R_PC),
+    ("/Voice/Stats/Spin", R_PC),
+    ("/Voice/Stats/Height", R_PC),
+    ("/Voice/ArmReminder", R_PC),
+    ("/Voice/Wording", R_PC),
+    ("/Voice/VoiceName", R_PC),
+    ("/Voice/Volume", R_PC),
+    ("/Voice/Speed", R_PC),
+    ("/Voice/Distances", R_PC),
     // Reason 3: data the app or the driver writes itself.
     ("/Monitors/RapsodoDetected", R_DRIVER),
     ("/Monitors/Mlm2Pro/KnownBluetoothIDs", R_DRIVER),

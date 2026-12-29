@@ -59,5 +59,11 @@ The user's own rules for the desktop app and the phone/tablet page. A UI change 
 - Connection type is shown only for Rapsodo (with its one-line hint underneath) and hidden for Square Golf. In Rapsodo Auto mode, Save writes the chosen transport to both `Monitors.Mlm2Pro.ConnectionMode` and `Monitors.Mlm2xPro.ConnectionMode`.
 - Clicking Save persists the selections and `FirstRunSetupDone = true` with no "Switch now?" prompt and closes the dialog. Closing with the dialog's × button (or Escape) persists only `FirstRunSetupDone = true` and leaves all other settings untouched.
 
+## Voice
+- All voice settings sit together on the Settings page **Voice**; every change takes effect right away and is remembered.
+- The Home bar's speaker button (every layout) and the Voice page's switch are one setting and always agree; the button clearly shows on (filled, sound waves) or off (crossed out).
+- With the voice off nothing is spoken, the arm reminder included, and Test voice is greyed out; the other voice settings stay visible and keep their values.
+- With no stats checked, the page says that no shot stats will be read. A sound problem shows as a short, plain message on the page.
+
 ## Settings page
 - No setting is ever removed by a redesign; redesigns are mockups first, agreed before code.

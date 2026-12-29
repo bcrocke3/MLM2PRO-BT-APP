@@ -57,6 +57,7 @@ Run into a bug? Please [open an issue on GitHub](https://github.com/Duwaynef/MLM
 - [Update from the Phone](docs/update-from-phone.md) (ask the computer to update itself)
 - [Status API](docs/STATUS_API.md) (read-only feed for other apps on your network)
 - [Shot Optimizer](docs/shot-optimizer.md) (where your numbers sit against the references)
+- [Spoken Shot Stats](docs/voice.md) (the app reads your numbers aloud after each shot)
 
 **Reference**
 

@@ -42,6 +42,7 @@ pub enum HelpPage {
     ShotHistory,
     Tablet,
     ShotOptimizer,
+    Voice,
     UpdateFromPhone,
     StatusApi,
     Contrast,
@@ -62,7 +63,7 @@ struct DocPage {
     source: &'static str,
 }
 
-const DOCS: [DocPage; 18] = [
+const DOCS: [DocPage; 19] = [
     DocPage {
         page: HelpPage::Overview,
         label: "Overview",
@@ -136,6 +137,12 @@ const DOCS: [DocPage; 18] = [
         source: include_str!("../../docs/shot-optimizer.md"),
     },
     DocPage {
+        page: HelpPage::Voice,
+        label: "Spoken Shot Stats",
+        path: "docs/voice.md",
+        source: include_str!("../../docs/voice.md"),
+    },
+    DocPage {
         page: HelpPage::UpdateFromPhone,
         label: "Update from the Phone",
         path: "docs/update-from-phone.md",
@@ -200,6 +207,7 @@ const NAV_GROUPS: [(&str, &[HelpPage]); 5] = [
             HelpPage::ShotHistory,
             HelpPage::Tablet,
             HelpPage::ShotOptimizer,
+            HelpPage::Voice,
             HelpPage::UpdateFromPhone,
             HelpPage::StatusApi,
             HelpPage::Contrast,

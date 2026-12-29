@@ -637,6 +637,7 @@ mod tests {
                 "Remote",
                 "SettingsVersion",
                 "Video",
+                "Voice",
                 "Web"
             ]
         );

@@ -2565,6 +2565,9 @@ pub struct AppSettings {
     /// The hotkey remote: the `Remote` section. New keys only need a
     /// default — a file without the section takes it.
     pub remote: crate::remote::settings::RemoteSettings,
+    /// Spoken shot stats: the `Voice` section. New keys only need a
+    /// default — a file without the section takes it.
+    pub voice: crate::voice::settings::VoiceSettings,
 }
 
 impl AppSettings {
@@ -2715,6 +2718,7 @@ fn parse(mut document: Map<String, Value>) -> Parsed {
         web: section(&mut document, "", "Web", &mut ignored),
         home_panels: section(&mut document, "", "HomePanels", &mut ignored),
         remote: section(&mut document, "", "Remote", &mut ignored),
+        voice: section(&mut document, "", "Voice", &mut ignored),
         monitors: MonitorsSettings {
             active_monitor,
             rapsodo_model,
@@ -3008,6 +3012,23 @@ pub fn setting_label(pointer: &str) -> String {
         "/ApplicationSettings/LogLevel" => "Log Level",
         "/ApplicationSettings/RotateLogOnStartup" => "Clear Log File on Startup",
         "/ApplicationSettings/BackupLogOnRotate" => "Keep Backup of Previous Log File",
+        "/Voice/Enabled" => "Turn Voice On",
+        "/Voice/Stats/Club" => "Read Club",
+        "/Voice/Stats/BallSpeed" => "Read Ball Speed",
+        "/Voice/Stats/ClubSpeed" => "Read Club Speed",
+        "/Voice/Stats/SmashFactor" => "Read Smash Factor",
+        "/Voice/Stats/Carry" => "Read Carry Distance",
+        "/Voice/Stats/Total" => "Read Total Distance",
+        "/Voice/Stats/Offline" => "Read Distance Offline",
+        "/Voice/Stats/LaunchAngle" => "Read Launch Angle",
+        "/Voice/Stats/Spin" => "Read Spin",
+        "/Voice/Stats/Height" => "Read Peak Height",
+        "/Voice/ArmReminder" => "Remind Me to Arm",
+        "/Voice/Wording" => "Voice Wording",
+        "/Voice/VoiceName" => "Voice",
+        "/Voice/Volume" => "Voice Volume",
+        "/Voice/Speed" => "Speaking Speed",
+        "/Voice/Distances" => "Spoken Distances",
         "/OpenConnect/Simulator" => "Simulator",
         "/OpenConnect/AutoConnect" => "Connect to Simulator Automatically",
         "/OpenConnect/TournamentMode" => "Tournament Mode",
@@ -3876,6 +3897,29 @@ pub(crate) mod distinctive {
         s.video.ball_pill_when = BallPillWhen::Connected;
         s.video.ball_pill_window.scale = 1.5;
         s.application_settings.main_window.maximized = true;
+
+        // The voice: every field differs from the default.
+        s.voice = crate::voice::settings::VoiceSettings {
+            enabled: false,
+            stats: crate::voice::settings::VoiceStats {
+                club: true,
+                ball_speed: false,
+                club_speed: true,
+                smash_factor: true,
+                carry: false,
+                total: false,
+                offline: true,
+                launch_angle: true,
+                spin: true,
+                height: true,
+            },
+            arm_reminder: false,
+            wording: crate::voice::settings::VoiceWording::NumbersOnly,
+            voice_name: "Distinctive Voice".to_string(),
+            volume: 37,
+            speed: crate::voice::settings::VoiceSpeed::Slow,
+            distances: crate::voice::settings::VoiceDistances::Meters,
+        };
 
         // The remote: every field differs from the default.
         s.remote.enabled = true;
@@ -6085,6 +6129,8 @@ mod tests {
             "/OpenConnect/SimulatorSlots",
             // Added after version 0: the hotkey remote's section.
             "/Remote",
+            // Spoken shot stats.
+            "/Voice",
             // Added after version 0: the Shot Data table's label columns —
             // the number and the result show, the date does not.
             "/HomePanels/ShowShot",
@@ -6402,8 +6448,8 @@ mod tests {
             }
         }
         assert_eq!(saved["Monitors"]["ActiveMonitor"], "Mlm2Pro");
-        // 9 sections plus the new Remote one.
-        assert_eq!(saved.as_object().unwrap().len(), 10, "{saved}");
+        // 9 sections plus the newer Remote and Voice ones.
+        assert_eq!(saved.as_object().unwrap().len(), 11, "{saved}");
 
         // The old file is kept, and the new one needs no further upgrade.
         let backups = siblings(&path, ".before-upgrade-");

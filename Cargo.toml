@@ -153,6 +153,10 @@ windows = { version = "0.61", features = [
     # enumeration, the filter graph, IAMStreamConfig, and the media types
     # (AM_MEDIA_TYPE, VIDEOINFOHEADER, the subtypes and CLSIDs) live in these.
     "Win32_Graphics_Gdi",
+    # Spoken shot stats (`src/voice/engine.rs`): SAPI, and the count of
+    # sound output devices behind the "no speaker" message.
+    "Win32_Media_Audio",
+    "Win32_Media_Speech",
     "Win32_Media_DirectShow",
     "Win32_Media_MediaFoundation",
     "Win32_System_Com",

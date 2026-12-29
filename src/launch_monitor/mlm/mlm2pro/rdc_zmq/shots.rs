@@ -524,6 +524,8 @@ impl RdcZmqClient {
                 "RDC: shot rejected - ValidShotParams={:?} BallSpeed={} (evt 9044/9005/10004)",
                 shot.valid_shot_params, shot.ball_speed
             ));
+            // The player swung and gets no shot: the voice says so.
+            self.ctx.voice.shot_not_read();
             return;
         }
 

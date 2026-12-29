@@ -371,6 +371,19 @@ pub(super) fn nav_items(
     if item(ui, NavIcon::Help, "Help", app.page == ActivePage::Help).clicked() {
         app.goto_page(ActivePage::Help, state);
     }
+    // The voice's quick mute: the same switch as the Voice page's. Never
+    // "selected": it is a switch, not a page.
+    let (icon, label) = if state.settings.voice.enabled {
+        (NavIcon::VoiceOn, "Voice On")
+    } else {
+        (NavIcon::VoiceOff, "Voice Off")
+    };
+    let resp = item(ui, icon, label, false);
+    ui.ctx()
+        .data_mut(|d| d.insert_temp(egui::Id::new(super::voice::SPEAKER_BUTTON), resp.rect));
+    if resp.clicked() {
+        super::voice::toggle(&app.ctx);
+    }
 }
 
 // ── Pages inside the main window ────────────────────────────────────────

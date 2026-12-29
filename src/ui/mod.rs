@@ -48,6 +48,7 @@ pub(crate) mod shot_videos;
 mod simulator_chooser;
 mod test_shot;
 mod tester_window;
+mod voice;
 
 use self::replay_player::ReplayAngle;
 use self::window_place::WindowMemory;
@@ -1783,6 +1784,11 @@ impl eframe::App for AppShell {
                                 }
                                 ui.add_space(6.0);
 
+                                // The voice's quick mute: the same switch as
+                                // the Voice page's, always in this place.
+                                voice::speaker_button(&self.ctx, ui, &ui_state);
+                                ui.add_space(6.0);
+
                                 // Pill tab group. Leaving the Settings page with
                                 // text still being typed asks first.
                                 if theme::pill_tab_button(
@@ -2254,6 +2260,9 @@ pub(crate) enum NavIcon {
     Replay,
     /// The driver's Alignment entry: a crosshair over a circle.
     Alignment,
+    /// The voice's quick mute: a loudspeaker, with waves or crossed out.
+    VoiceOn,
+    VoiceOff,
 }
 
 pub(crate) fn draw_nav_icon(
@@ -2319,6 +2328,8 @@ pub(crate) fn draw_nav_icon(
             }
             painter.circle_filled(c, r * 0.15, color);
         }
+        NavIcon::VoiceOn => voice::draw_speaker_icon(painter, rect, color, true),
+        NavIcon::VoiceOff => voice::draw_speaker_icon(painter, rect, color, false),
     }
 }
 
@@ -5754,6 +5765,186 @@ mod tests {
     fn set_layout(test: &mut WindowTest, layout: crate::settings::UiLayout) {
         test.ctx
             .update_settings(|s| s.application_settings.ui_layout = layout);
+    }
+
+    fn speaker_rect(test: &WindowTest) -> egui::Rect {
+        test.egui_ctx
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(voice::SPEAKER_BUTTON)))
+            .expect("the speaker button is drawn")
+    }
+
+    fn voice_on(test: &WindowTest) -> bool {
+        test.ctx.get_settings().voice.enabled
+    }
+
+    /// The Home bar's speaker button turns the voice off and on in every
+    /// layout, at the minimum and the usual size, and stays inside the window.
+    #[test]
+    fn the_speaker_button_turns_the_voice_off_and_on_in_every_layout() {
+        use crate::settings::UiLayout;
+        for layout in [
+            UiLayout::Classic,
+            UiLayout::Cockpit,
+            UiLayout::Canvas,
+            UiLayout::RangeHud,
+        ] {
+            let mut test = WindowTest::new("voice-speaker-button");
+            set_layout(&mut test, layout);
+            for (w, h) in [(960.0, 560.0), (1280.0, 720.0)] {
+                test.resize(w, h);
+                test.frame(Vec::new());
+                test.frame(Vec::new());
+                let rect = speaker_rect(&test);
+                assert!(
+                    rect.min.x >= 0.0 && rect.max.x <= w && rect.max.y <= h,
+                    "{layout:?} {w}x{h}: inside the window ({rect:?})"
+                );
+                assert!(voice_on(&test), "{layout:?}: on by default");
+                click_at(&mut test, rect.center());
+                assert!(!voice_on(&test), "{layout:?} {w}x{h}: a click turns it off");
+                let rect = speaker_rect(&test);
+                click_at(&mut test, rect.center());
+                assert!(voice_on(&test), "{layout:?} {w}x{h}: a click turns it on");
+            }
+        }
+    }
+
+    fn open_voice_page(test: &mut WindowTest) {
+        test.app.page = ActivePage::Settings;
+        test.app.settings_draft = test.ctx.get_settings();
+        settings::show_page(&test.egui_ctx, settings::Page::Voice);
+        test.resize(1280.0, 1400.0);
+        test.frame(Vec::new());
+        test.frame(Vec::new());
+    }
+
+    /// Clicks the text of a row of the Voice page and lets the page save.
+    fn click_voice_text(test: &mut WindowTest, text: &str) {
+        let rect =
+            main_exact_rect(test, text).unwrap_or_else(|| panic!("the Voice page draws {text:?}"));
+        click_at(test, rect.center());
+        test.frame(Vec::new());
+        test.frame(Vec::new());
+    }
+
+    /// The Settings switch and the Home speaker button are one setting: a
+    /// click on either shows on the other.
+    #[test]
+    fn the_voice_switch_and_the_speaker_button_always_agree() {
+        const SWITCH: &str = "Turn voice on (shot stats and reminders)";
+        let mut test = WindowTest::new("voice-switch-agrees");
+        open_voice_page(&mut test);
+        assert!(voice_on(&test) && test.app.settings_draft.voice.enabled);
+        // The Settings switch turns it off; the notice says so.
+        click_voice_text(&mut test, SWITCH);
+        assert!(!voice_on(&test), "the switch saves at once");
+        assert!(main_text_rect(&test, "The voice is off").is_some());
+        // The speaker button (the bar is drawn on every page) turns it on,
+        // and the page's own switch follows.
+        let rect = speaker_rect(&test);
+        click_at(&mut test, rect.center());
+        test.frame(Vec::new());
+        assert!(voice_on(&test));
+        assert!(
+            test.app.settings_draft.voice.enabled,
+            "the page's switch follows the speaker button"
+        );
+        assert!(main_text_rect(&test, "The voice is off").is_none());
+    }
+
+    /// Every row of the Voice page does what it says: each stat's checkbox,
+    /// the reminder, Test voice, the empty-stats message and Reset.
+    #[test]
+    fn the_voice_page_controls_work() {
+        use crate::voice::settings::{Stat, VoiceSettings};
+        let mut test = WindowTest::new("voice-page");
+        let events = test.ctx.voice.capture_for_test();
+        open_voice_page(&mut test);
+        for title in ["Voice", "How it sounds", "Stats to read"] {
+            assert!(main_exact_rect(&test, title).is_some(), "card {title:?}");
+        }
+        for label in ["Wording:", "Voice:", "Volume:", "Speaking speed:"] {
+            assert!(main_exact_rect(&test, label).is_some(), "row {label:?}");
+        }
+
+        // Each stat's checkbox flips its own setting and no other.
+        for stat in Stat::ALL {
+            let before = test.ctx.get_settings().voice.clone();
+            click_voice_text(&mut test, stat.label());
+            let after = test.ctx.get_settings().voice.clone();
+            assert_eq!(
+                after.stats.is_on(stat),
+                !before.stats.is_on(stat),
+                "{stat:?} flips"
+            );
+            let mut expected = before.clone();
+            *expected.stats.flag_mut(stat) = !before.stats.is_on(stat);
+            assert_eq!(after, expected, "{stat:?} changes nothing else");
+        }
+        // The defaults are now off and the others on: uncheck those too.
+        for stat in Stat::ALL {
+            if test.ctx.get_settings().voice.stats.is_on(stat) {
+                click_voice_text(&mut test, stat.label());
+            }
+        }
+        assert!(test.ctx.get_settings().voice.stats.none_on());
+        assert!(main_text_rect(&test, "no shot stats will be read").is_some());
+
+        // The reminder goes off without turning the voice off.
+        click_voice_text(&mut test, "Remind me to arm");
+        let voice = test.ctx.get_settings().voice.clone();
+        assert!(!voice.arm_reminder && voice.enabled);
+
+        // Test voice asks the voice for its sample.
+        assert!(events.try_iter().next().is_none());
+        click_voice_text(&mut test, "Test voice");
+        assert_eq!(
+            events.try_iter().collect::<Vec<_>>(),
+            [crate::voice::Event::Test]
+        );
+
+        // Reset puts every default back.
+        test.ctx.update_settings(|s| {
+            s.voice.volume = 30;
+            s.voice.speed = crate::voice::settings::VoiceSpeed::Fast;
+            s.voice.wording = crate::voice::settings::VoiceWording::NumbersOnly;
+            s.voice.voice_name = "A voice that is gone".into();
+        });
+        test.frame(Vec::new());
+        test.frame(Vec::new());
+        assert!(
+            main_text_rect(&test, "is no longer on this computer").is_some(),
+            "a missing voice is named and the standard one is used"
+        );
+        click_voice_text(&mut test, "Reset voice settings");
+        assert_eq!(test.ctx.get_settings().voice, VoiceSettings::default());
+        assert!(main_text_rect(&test, "no shot stats will be read").is_none());
+    }
+
+    /// With the voice off, Test voice says nothing.
+    #[test]
+    fn test_voice_is_off_with_the_voice() {
+        let mut test = WindowTest::new("voice-test-off");
+        test.ctx.update_settings(|s| s.voice.enabled = false);
+        let events = test.ctx.voice.capture_for_test();
+        open_voice_page(&mut test);
+        click_voice_text(&mut test, "Test voice");
+        assert!(events.try_iter().next().is_none());
+        assert!(!voice_on(&test), "the click changed nothing");
+    }
+
+    /// A sound problem shows as a short message on the Voice page.
+    #[test]
+    fn the_voice_page_shows_a_sound_problem() {
+        let mut test = WindowTest::new("voice-problem");
+        open_voice_page(&mut test);
+        assert!(main_text_rect(&test, "No speaker").is_none());
+        test.ctx
+            .voice
+            .set_problem_for_test(Some(crate::voice::engine::NO_SPEAKER.to_string()));
+        test.frame(Vec::new());
+        test.frame(Vec::new());
+        assert!(main_text_rect(&test, "No speaker or headphones found").is_some());
     }
 
     /// Every layout draws without a panic at the smallest and the usual
