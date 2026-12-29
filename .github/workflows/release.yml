@@ -2,14 +2,14 @@ name: Build and Release
 
 on:
   push:
-    branches: [mlm2pro-linux, master]
+    branches: [mlm2pro-linux, main]
     tags:
       - 'v*'
       # Preview builds: preview-<major>-<minor>-<patch>-<build>. Never with
       # dots, or the old Windows app (1.x) offers them as updates.
       - 'preview-*'
   pull_request:
-    branches: [mlm2pro-linux, master]
+    branches: [mlm2pro-linux, main]
   workflow_dispatch:
 
 # A newer branch push replaces the older run, so two runs never pick the same
