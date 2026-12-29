@@ -12,7 +12,7 @@ There is no installer. The app is a single program file you can keep in any fold
 
 ## Step 1: Download the App
 
-1. Open the [Releases page](https://github.com/Duwaynef/MLM2PRO-BT-APP/releases).
+1. Open the [Releases page](https://github.com/bcrocke3/MLM2PRO-BT-APP/releases).
 2. Under the newest release, open **Assets**.
 3. Click **mlm2pro-bt-app-windows-x86_64.zip** to download it.
 

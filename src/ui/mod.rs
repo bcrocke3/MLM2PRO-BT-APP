@@ -59,7 +59,6 @@ use crate::tray;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use self::theme::brand::KOFI_BLUE;
 /// The main window cannot be made smaller.
 pub const MIN_MAIN_SIZE: [f32; 2] = [960.0, 560.0];
 
@@ -227,8 +226,6 @@ pub struct AppShell {
     unsaved: Option<UnsavedText>,
     pub(super) export_feedback: Option<(bool, Instant)>,
     adv_test_shot: test_shot::AdvancedTestShotState,
-    kofi_texture: Option<egui::TextureHandle>,
-    kofi_texture_attempted: bool,
     /// Page shown on the Help tab (sidebar selection / internal doc links).
     help_page: about::HelpPage,
     /// Reset the Help content scroll to the top on the next frame.
@@ -418,8 +415,6 @@ impl AppShell {
             unsaved: None,
             export_feedback: None,
             adv_test_shot: test_shot::AdvancedTestShotState::default(),
-            kofi_texture: None,
-            kofi_texture_attempted: false,
             help_page: about::HelpPage::default(),
             help_scroll_top: false,
             applied_theme: None,
@@ -495,13 +490,7 @@ impl AppShell {
         match self.page {
             ActivePage::Home => home::render(self, ui, ui_state),
             ActivePage::Settings => settings::render(self, ui, ui_state),
-            ActivePage::Help => {
-                if !self.kofi_texture_attempted {
-                    self.kofi_texture_attempted = true;
-                    self.kofi_texture = load_kofi_texture(ui.ctx());
-                }
-                about::render(self, ui, ui_state);
-            }
+            ActivePage::Help => about::render(self, ui, ui_state),
             ActivePage::Replays | ActivePage::Alignment | ActivePage::Putting => {
                 layouts::embedded_page(self, ui, ui_state)
             }
@@ -1830,18 +1819,7 @@ impl eframe::App for AppShell {
                                 let chips_fit = self.page == ActivePage::Home
                                     || egui_ctx.screen_rect().width() >= 1000.0;
                                 if chips_fit {
-                                    // The chips decide the Ko-fi icon stage for
-                                    // this frame and size themselves against it.
                                     home::chips(self, egui_ctx, ui, &ui_state);
-                                } else {
-                                    // No chips in the bar to shrink: the Ko-fi
-                                    // icon stage is the bar's only shrinker, or
-                                    // at the minimum width the right group's
-                                    // buttons reach over the tabs.
-                                    let kofi_on = home::kofi_icon_stage(ui, egui_ctx);
-                                    egui_ctx.data_mut(|d| {
-                                        d.insert_temp(egui::Id::new("home_kofi_icon"), kofi_on)
-                                    });
                                 }
 
                                 // The real width of the right button group,
@@ -1919,103 +1897,12 @@ impl eframe::App for AppShell {
                                         };
                                         self.monitor_panel.toolbar(ui, &cx);
 
-                                        ui.add_space(4.0);
-
-                                        // With the chips in the bar and the room
-                                        // tight, Ko-fi becomes a small cup icon —
-                                        // still a button, still never removed.
-                                        let kofi_icon = egui_ctx
-                                            .data(|d| {
-                                                d.get_temp::<bool>(egui::Id::new("home_kofi_icon"))
-                                            })
-                                            .unwrap_or(false);
-                                        if kofi_icon {
-                                            let resp = ui.add(
-                                                egui::Button::new("")
-                                                    .fill(KOFI_BLUE)
-                                                    .corner_radius(theme::TOOLBAR_CORNER_RADIUS)
-                                                    .min_size(egui::vec2(
-                                                        28.0,
-                                                        theme::TOOLBAR_HEIGHT,
-                                                    )),
-                                            );
-                                            let c = resp.rect.center();
-                                            let white = theme::on_status(egui_ctx, KOFI_BLUE);
-                                            ui.painter().rect_filled(
-                                                egui::Rect::from_center_size(
-                                                    c + egui::vec2(-1.5, 0.0),
-                                                    egui::vec2(11.0, 8.0),
-                                                ),
-                                                egui::CornerRadius::same(2),
-                                                white,
-                                            );
-                                            ui.painter().circle_stroke(
-                                                c + egui::vec2(5.5, -0.5),
-                                                3.0,
-                                                egui::Stroke::new(1.5_f32, white),
-                                            );
-                                            ui.painter().rect_filled(
-                                                egui::Rect::from_center_size(
-                                                    c + egui::vec2(-1.0, 5.5),
-                                                    egui::vec2(14.0, 2.0),
-                                                ),
-                                                egui::CornerRadius::same(1),
-                                                white,
-                                            );
-                                            if resp
-                                                .on_hover_text(
-                                                    "Tip your devs so they keep the lights on",
-                                                )
-                                                .clicked()
-                                            {
-                                                let _ = crate::external::open_url(
-                                                    Some(&self.ctx.logger),
-                                                    "https://ko-fi.com/D1D8VL7RV",
-                                                );
-                                            }
-                                        } else if ui
-                                            .add(
-                                                egui::Button::new(
-                                                    egui::RichText::new("Buy me a coffee")
-                                                        .color(theme::on_status(
-                                                            egui_ctx, KOFI_BLUE,
-                                                        ))
-                                                        .strong(),
-                                                )
-                                                .fill(KOFI_BLUE)
-                                                .corner_radius(theme::TOOLBAR_CORNER_RADIUS)
-                                                .min_size(egui::vec2(0.0, theme::TOOLBAR_HEIGHT)),
-                                            )
-                                            .on_hover_text(
-                                                "Tip your devs so they keep the lights on",
-                                            )
-                                            .clicked()
-                                        {
-                                            let _ = crate::external::open_url(
-                                                Some(&self.ctx.logger),
-                                                "https://ko-fi.com/D1D8VL7RV",
-                                            );
-                                        }
                                         right_w_measured =
                                             ui.max_rect().max.x - ui.min_rect().min.x;
                                     },
                                 );
-                                // The full width with the coffee text, so the
-                                // chips' icon-stage decision does not flap
-                                // between the two right-group widths. The saving
-                                // is measured outside the data lock: it reads the
-                                // style, and a read inside the write would
-                                // deadlock the same thread.
-                                let kofi_now = egui_ctx
-                                    .data(|d| d.get_temp::<bool>(egui::Id::new("home_kofi_icon")))
-                                    .unwrap_or(false);
-                                let saving = if kofi_now { home::kofi_saving(ui) } else { 0.0 };
                                 egui_ctx.data_mut(|d| {
-                                    d.insert_temp(egui::Id::new("home_right_w"), right_w_measured);
-                                    d.insert_temp(
-                                        egui::Id::new("home_right_w_full"),
-                                        right_w_measured + saving,
-                                    );
+                                    d.insert_temp(egui::Id::new("home_right_w"), right_w_measured)
                                 });
                             });
                         });
@@ -2525,14 +2412,6 @@ fn update_progress_label(state: &UpdateInstallState) -> String {
         UpdateInstallState::Installing => "Installing...".to_string(),
         UpdateInstallState::Restarting => "Restarting...".to_string(),
     }
-}
-
-fn load_kofi_texture(ctx: &egui::Context) -> Option<egui::TextureHandle> {
-    let bytes = include_bytes!("../../assets/kofi_button.png");
-    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
-    let size = [img.width() as usize, img.height() as usize];
-    let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
-    Some(ctx.load_texture("kofi_btn", color_image, egui::TextureOptions::LINEAR))
 }
 
 /// The shape of the bars icon the Home cards' state button and the replay
@@ -5258,10 +5137,10 @@ mod tests {
         // the bar takes a click.
         // (the bar's empty stretch: between the last chip and the right
         // button group, where no widget of the bar takes a click)
-        let grab_at = egui::pos2(640.0, 27.0);
+        let grab_at = egui::pos2(720.0, 27.0);
         test.frame(vec![move_to(grab_at)]);
         test.frame(vec![press(grab_at)]);
-        for x in [660.0, 700.0, 740.0] {
+        for x in [740.0, 780.0, 820.0] {
             test.frame(vec![move_to(egui::pos2(x, 27.0))]);
         }
         let dragged = test
@@ -5273,18 +5152,18 @@ mod tests {
             })
             .next_back()
             .expect("the bar dragged the window");
-        // The grab is (640, 27) + inner.min - outer.min = (640, 27); the
-        // window goes to pointer - grab = (740, 27) - (640, 27).
+        // The grab is (720, 27) + inner.min - outer.min = (720, 27); the
+        // window goes to pointer - grab = (820, 27) - (720, 27).
         assert!(
             (dragged - egui::pos2(100.0, 0.0)).length() < 0.5,
             "the window did not follow the pointer: {dragged:?}"
         );
-        test.frame(vec![release(egui::pos2(740.0, 27.0))]);
+        test.frame(vec![release(egui::pos2(820.0, 27.0))]);
         test.frame(Vec::new());
 
         // A double click on the empty bar maximizes or restores. The command
         // goes out on the second release itself.
-        let dbl = egui::pos2(640.0, 27.0);
+        let dbl = egui::pos2(720.0, 27.0);
         let t0 = 100.0;
         test.frame_at(t0, vec![move_to(dbl)]);
         test.frame_at(t0 + 0.05, vec![press(dbl)]);
@@ -5975,11 +5854,6 @@ mod tests {
                             assert!(main_has(&test, "Replays"), "{what}");
                             assert!(main_has(&test, "Settings"), "{what}");
                         }
-                    }
-                    // Nothing of a layout other than Classic carries the
-                    // Classic toolbar's tabs.
-                    if layout != UiLayout::Classic {
-                        assert!(!main_has(&test, "Buy me a coffee"), "{what}");
                     }
                 }
             }
@@ -9390,6 +9264,7 @@ mod tests {
         assert!(welcome_open(&mut fresh), "the button opens the guide");
         let (_, texts) = fresh.window(onboarding::TITLE);
         for button in [
+            "Voice Settings",
             "Appearance Settings",
             "Video Settings",
             "Phone & Tablet",
@@ -9444,7 +9319,10 @@ mod tests {
 
     #[test]
     fn a_feature_button_marks_the_guide_seen_and_shows_its_settings() {
-        for feature in &onboarding::FEATURES[..3] {
+        for feature in onboarding::FEATURES[..3]
+            .iter()
+            .chain([&onboarding::VOICE_FEATURE])
+        {
             let mut test = onboarding_test("welcome-jump", false);
             let egui_ctx = test.egui_ctx.clone();
             onboarding::apply(&mut test.app, &egui_ctx, feature.action);
@@ -9481,6 +9359,20 @@ mod tests {
         test.draw_with(vec![button(false)]);
         test.draw();
         test.draw();
+    }
+
+    #[test]
+    fn clicking_the_voice_card_opens_the_voice_settings() {
+        let mut test = onboarding_test("welcome-voice", false);
+        let egui_ctx = test.egui_ctx.clone();
+        onboarding::open(&mut test.app, &egui_ctx);
+        assert!(welcome_open(&mut test));
+        let pos = welcome_rect(&test, "Voice Settings")
+            .expect("the voice button is drawn")
+            .center();
+        welcome_click(&mut test, pos);
+        assert_eq!(test.app.page, ActivePage::Settings);
+        assert!(!welcome_open(&mut test), "a jump closes the guide");
     }
 
     #[test]

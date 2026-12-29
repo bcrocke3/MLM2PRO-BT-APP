@@ -374,7 +374,7 @@ impl PuttTrackerState {
         let step = last.t_secs - before.t_secs;
         let unseen = now.saturating_duration_since(self.tracking_started);
         let unseen = unseen.as_secs_f32() - last.t_secs;
-        (step > 1e-4).then(|| last.x + (last.x - before.x) / step * unseen)
+        (step > 1e-4).then_some(last.x + (last.x - before.x) / step * unseen)
     }
 
     /// [`Self::update_at`] for a frame captured just now.

@@ -261,7 +261,7 @@ Verification method tags: **AU** = Automated Unit, **AI** = Automated Integratio
 | Window shell, Home/Settings/About pill tabs, toolbar (theme, debug, putting cam, video, update) | `ui/mod.rs` | AG (TC-GUI01..04) |
 | Home: hero metrics (latest persisted shot), RSSI/battery tiles, Recent Shots table, CSV export, test-shot hold button | `ui/home.rs` | AG (TC-GUI01/07/08) |
 | Settings: nav tree + scroll targets, simulator/launch-monitor/native-wifi/putting/video/application sections, DragValue ranges, live save (draft commits on pointer release), per-setting restore-default buttons in a slot reserved on every row, Undo bar, 2-click restore defaults, Wi-Fi scan/provision controls; ungrouped typed boxes save alone, gone or disabled boxes drop their texts, the question's Save stays off while a text is unusable, Cancel drops the switch that waited, a confirmed switch is not asked twice, restore/undo write on the current settings and the gate's side effect with them | `ui/settings.rs`, `ui/form.rs`, `ui/mod.rs` | AG (TC-GUI05/06/15); AU `ungrouped_fields_save_alone`, `unsaved_question_save_cancel_and_the_confirmed_switch`, `monitor_swap_drops_the_old_monitors_texts`, `boxes_of_gone_modes_drop_their_unsaved_texts`, `undo_of_the_alignment_gate_applies_it`, `restore_hover_shows_the_label_the_control_shows`, `undo_bar_says_how_many_settings_for_many`, `settings_cards_fit_the_window_at_the_minimum_width`, `tree_click_scrolls_to_the_card`; scan/provision DEFERRED (Wi-Fi radio+device) |
-| About: README parse/render, Ko-fi texture lazy load | `ui/about.rs` | AG (TC-GUI04) |
+| About: README parse/render | `ui/about.rs` | AG (TC-GUI04) |
 | Debug console (cached snapshot, copy/clear) + advanced debug (crypto tools) | `ui/debug.rs` | AG (TC-GUI09) |
 | Test-shot panel (defaults, hold-to-send, spoof toggles from live settings) | `ui/test_shot.rs` | AG (TC-GUI08) |
 | Putting window (async camera scan, HSV sliders, auto-calib) | `ui/putting_window.rs` | AG partial (window opens; scan DEFERRED webcam) |
@@ -551,7 +551,7 @@ modified or removed; two existing test modules gained visibility-only changes (�
 | TC-GUI01 | Launch + Home page | **PASS** | Window "MLM2PRO Bluetooth Connector" 1280×720; Home renders Simulator/MLM2PRO/Webcam Putting panels, Last Shot hero tiles, Shot Data table; `appLog.log` clean; no panics |
 | TC-GUI02 | Tab navigation | **PASS** | Home → Settings → About → Home all render; nav tree + scroll targets on Settings |
 | TC-GUI03 | Theme toggle | **PASS** | Toolbar Light→Dark click flips full UI palette; button label flips; theme persisted across restart |
-| TC-GUI04 | About page | **PASS** | README parsed and rendered (Help & About, sections, GitHub/Ko-fi buttons) |
+| TC-GUI04 | About page | **PASS** | README parsed and rendered (Help & About, sections, GitHub buttons) |
 | TC-GUI05 | Settings edit + live save | **PASS** (re-run after the live-save redesign) | Typed box: text stays out of the settings until **Save** next to it (or Enter); checkbox and menu changes save on release with no button; `Settings.json` updated (mode 0600, PascalCase keys intact); restart shows the values |
 | TC-GUI06 | Save/restart persistence | **PASS** | Full app restart in same run dir shows `Reconnect Interval: 25 s`; light theme persisted |
 | TC-GUI07 | CSV export | **N/A offline** | No shot data exists offline; button present; export logic covered by unit test `csv_escapes_quotes_commas_and_formula_prefixes` |

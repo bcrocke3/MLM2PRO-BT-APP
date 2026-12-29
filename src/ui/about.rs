@@ -13,10 +13,12 @@ use eframe::egui;
 use egui::text::LayoutJob;
 use std::sync::OnceLock;
 
-const REPO_URL: &str = "https://github.com/Duwaynef/MLM2PRO-BT-APP";
-const RELEASES_URL: &str = "https://github.com/Duwaynef/MLM2PRO-BT-APP/releases";
-const ISSUES_URL: &str = "https://github.com/Duwaynef/MLM2PRO-BT-APP/issues";
-const KOFI_URL: &str = "https://ko-fi.com/D1D8VL7RV";
+/// The original project this fork is based on, for the credit links.
+const ORIGINAL_REPO_URL: &str = "https://github.com/Duwaynef/MLM2PRO-BT-APP";
+/// This fork: its documents, releases and bug reports.
+const REPO_URL: &str = "https://github.com/bcrocke3/MLM2PRO-BT-APP";
+const RELEASES_URL: &str = "https://github.com/bcrocke3/MLM2PRO-BT-APP/releases";
+const ISSUES_URL: &str = "https://github.com/bcrocke3/MLM2PRO-BT-APP/issues";
 const ICONS8_URL: &str = "https://icons8.com";
 
 /// Width of the left navigation tree (same as the Settings page).
@@ -1033,17 +1035,6 @@ fn render_about(app: &mut AppShell, ui: &mut egui::Ui, state: &UiState) {
         theme::section_title(ui, "Links & Support");
         ui.add_space(6.0);
         ui.horizontal_wrapped(|ui| {
-            if let Some(tex) = &app.kofi_texture {
-                let img_btn = egui::ImageButton::new(egui::load::SizedTexture::new(
-                    tex.id(),
-                    tex.size_vec2(),
-                ));
-                if ui.add(img_btn).on_hover_text("Support on Ko-fi").clicked() {
-                    let _ = crate::external::open_url(Some(&app.ctx.logger), KOFI_URL);
-                }
-            } else if ui.button("Support on Ko-fi").clicked() {
-                let _ = crate::external::open_url(Some(&app.ctx.logger), KOFI_URL);
-            }
             if ui
                 .add_sized(
                     egui::vec2(223.0, theme::TOOLBAR_HEIGHT),
@@ -1051,7 +1042,7 @@ fn render_about(app: &mut AppShell, ui: &mut egui::Ui, state: &UiState) {
                 )
                 .clicked()
             {
-                let _ = crate::external::open_url(Some(&app.ctx.logger), REPO_URL);
+                let _ = crate::external::open_url(Some(&app.ctx.logger), ORIGINAL_REPO_URL);
             }
             if ui
                 .add_sized(
@@ -1086,6 +1077,10 @@ fn render_about(app: &mut AppShell, ui: &mut egui::Ui, state: &UiState) {
              design ideas:",
         );
         for (name, url) in [
+            (
+                "MLM2PRO-BT-APP by Duwaynef (the original project this app is a fork of)",
+                ORIGINAL_REPO_URL,
+            ),
             (
                 "cam-putting-py by alleexx",
                 "https://github.com/alleexx/cam-putting-py",
@@ -1385,10 +1380,10 @@ mod tests {
             ]
         );
         assert_eq!(
-            parse_inline("[![Ko-fi](https://x/img.svg)](https://ko-fi.com/x)"),
+            parse_inline("[![Badge](https://x/img.svg)](https://example.com/x)"),
             vec![Span::Link {
-                text: "Ko-fi".into(),
-                url: "https://ko-fi.com/x".into()
+                text: "Badge".into(),
+                url: "https://example.com/x".into()
             }]
         );
         // Unterminated markers stay literal.

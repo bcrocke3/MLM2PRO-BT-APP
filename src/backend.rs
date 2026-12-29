@@ -1014,7 +1014,7 @@ fn start_update_check(ctx: &SharedContext, requested: bool) {
     tokio::spawn(async move {
         let channel = ctx.read_ui(|ui| ui.settings.application_settings.effective_update_channel());
         let result =
-            updates::check_for_updates("DuwayneF", "MLM2PRO-BT-APP", channel, &ctx.logger).await;
+            updates::check_for_updates("bcrocke3", "MLM2PRO-BT-APP", channel, &ctx.logger).await;
         let outcome = match result {
             Ok(updates::ChannelCheck::Update(update)) => {
                 ctx.update_ui(|ui| {

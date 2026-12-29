@@ -1938,52 +1938,17 @@ pub enum ChipPlacement {
 /// with the card's complete content — the same code the card runs. The
 /// chips shrink in a fixed order so the dots stay at the minimum window and
 /// at 150% scale; the short name never goes.
-/// The width the Ko-fi cup icon stage saves off the right button group:
-/// the "Buy me a coffee" text and its padding, minus the icon itself.
-pub fn kofi_saving(ui: &egui::Ui) -> f32 {
-    let font = egui::TextStyle::Button.resolve(ui.style());
-    let w = ui
-        .painter()
-        .layout_no_wrap("Buy me a coffee".to_owned(), font, theme::measure_text())
-        .size()
-        .x;
-    (w + 24.0 - 28.0).max(60.0)
-}
-
-/// Whether the Ko-fi text button becomes the small cup icon because the
-/// right button group does not fit with its text: the group measures itself
-/// as it draws it (`home_right_w_full`) and the space really left for it is
-/// read here. Used when the chips are not in the bar and so nothing else can
-/// shrink — at the minimum width the group's buttons would otherwise reach
-/// over the tabs.
-pub fn kofi_icon_stage(ui: &egui::Ui, ctx: &egui::Context) -> bool {
-    let room = ui.available_width();
-    let right_full = ctx
-        .data(|d| d.get_temp::<f32>(egui::Id::new("home_right_w_full")))
-        .filter(|w| *w > 60.0)
-        .unwrap_or(470.0);
-    (room - right_full) < 8.0
-}
-
 /// Classic toolbar wrapper: measures room against the right button group,
-/// manages the Ko-fi cup icon stage, and draws the shared status chips.
+/// and draws the shared status chips.
 pub fn chips(app: &mut AppShell, ctx: &egui::Context, ui: &mut egui::Ui, state: &UiState) {
     // The button group on the right is pinned to the toolbar's right edge, so
     // the chips size themselves against the space that is really left: the
     // toolbar measures that group as it draws it and the chips read it here.
     let room = ui.available_width();
-    let right_full = ctx
-        .data(|d| d.get_temp::<f32>(egui::Id::new("home_right_w_full")))
+    let right = ctx
+        .data(|d| d.get_temp::<f32>(egui::Id::new("home_right_w")))
         .filter(|w| *w > 60.0)
         .unwrap_or(470.0);
-    // With the room tight the Ko-fi text button becomes the cup icon (the
-    // right group reads this flag right after the chips, same frame), which
-    // is the space that lets the chips stay beside it instead of under it.
-    let kofi_on = (room - right_full - 24.0) < 240.0;
-    ctx.data_mut(|d| {
-        d.insert_temp(egui::Id::new("home_kofi_icon"), kofi_on);
-    });
-    let right = (right_full - if kofi_on { kofi_saving(ui) } else { 0.0 }).max(60.0);
     let available = (room - right - 24.0).max(0.0);
     status_chips(app, ctx, ui, state, ChipPlacement::TopBar, Some(available));
 }

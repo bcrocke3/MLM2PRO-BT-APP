@@ -25,7 +25,7 @@ What is bundled
                   https://github.com/cisco/openh264/releases
   - Versions and build script: .github/scripts/ffmpeg-macos.env and
     .github/scripts/build-ffmpeg-macos.sh in
-    https://github.com/Duwaynef/MLM2PRO-BT-APP
+    https://github.com/bcrocke3/MLM2PRO-BT-APP
 
 Licenses
 --------

@@ -4,9 +4,9 @@ Connect your **Rapsodo MLM2PRO** launch monitor to **GSPro**, **Infinite Tees**,
 
 The app is free. You do not need to edit any config files or enter an API key.
 
-[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/D1D8VL7RV)
+This is a fork of the original [MLM2PRO-BT-APP by Duwaynef](https://github.com/Duwaynef/MLM2PRO-BT-APP), who created the app.
 
-Run into a bug? Please [open an issue on GitHub](https://github.com/Duwaynef/MLM2PRO-BT-APP/issues) so it can be looked into.
+Run into a bug in this version? Please [open an issue on GitHub](https://github.com/bcrocke3/MLM2PRO-BT-APP/issues) so it can be looked into.
 
 ## What It Does
 
@@ -15,6 +15,7 @@ Run into a bug? Please [open an issue on GitHub](https://github.com/Duwaynef/MLM
 - **Three ways to connect your MLM2PRO.** Use simple **Bluetooth Only (3rd-Party)** mode, or **Wi-Fi + Bluetooth (Full Features)** or **USB Cable (Full Features)** mode for the alignment camera and shot videos.
 - **Square Golf support (experimental).** Square Golf **Home** and **Omni** units can be used instead of an MLM2PRO. See [Connecting Your Launch Monitor](docs/launch-monitor.md).
 - **Rapsodo MLM2XPRO support (experimental).** Bluetooth, Wi-Fi (experimental) and USB cable (experimental). The Wi-Fi and USB modes have not been tried with a unit yet. See [Connecting Your Launch Monitor](docs/launch-monitor.md).
+- **Spoken shot stats.** The app can read your numbers aloud after each shot and remind you when the launch monitor is not armed. You choose what it reads, or turn it off. See [Spoken Shot Stats](docs/voice.md).
 - **Webcam putting.** A built-in putting tracker turns any webcam into a putting sensor. No extra program needed.
 - **Logs for support.** *Export Logs for Support* in **Settings** -> **Diagnostics** (**Tools** card) saves the log files (and, if you choose, your settings) as one zip file.
 - **Shot history.** Every shot is saved, can be replayed with video, and can be exported to a CSV file.
@@ -25,7 +26,7 @@ Run into a bug? Please [open an issue on GitHub](https://github.com/Duwaynef/MLM
 
 ## Quick Start
 
-1. **Download** the right file for your computer from the [Releases page](https://github.com/Duwaynef/MLM2PRO-BT-APP/releases). See the install guide for your system below.
+1. **Download** the right file for your computer from the [Releases page](https://github.com/bcrocke3/MLM2PRO-BT-APP/releases). See the install guide for your system below.
 2. **Open the app.** Your settings file is created for you automatically. On the first start a **First-Time Setup** window opens and asks which launch monitor you use and how it connects. You can close it and change that later in **Settings** -> **Launch Monitor**.
 3. **Pick how to connect your MLM2PRO** in **Settings** -> **Launch Monitor** -> **Connection Mode** — it saves as soon as you pick it. Not sure which one? Read [Connecting Your Launch Monitor](docs/launch-monitor.md).
 4. **Pick your simulator.** In **Settings** -> **Simulator**, pick **GSPro**, **Infinite Tees**, **Muni Golf** or **MaxBogey** in the **Simulator** menu; it saves at once.
@@ -100,4 +101,4 @@ This software is created solely to enable interoperability between lawfully owne
 This software is provided "as is", without warranty of any kind. Use at your own risk.
 
 **Rightsholder Contact:**  
-If you represent a hardware or software vendor and have a concern regarding any content in this repository, please contact the maintainer directly via [GitHub (@Duwaynef)](https://github.com/Duwaynef) or `duwaynef-oss.reliably264@8shield.net` before submitting a formal takedown notice so the issue can be addressed promptly.
+If you represent a hardware or software vendor and have a concern regarding any content in this repository, please contact the maintainer of this fork directly via [GitHub (@bcrocke3)](https://github.com/bcrocke3) before submitting a formal takedown notice so the issue can be addressed promptly.

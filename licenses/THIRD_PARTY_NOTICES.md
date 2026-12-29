@@ -51,8 +51,6 @@ to the phone and tablet page on your home network.
   licensed under the **Ubuntu Font Licence 1.0**, whose full text is in
   **assets/fonts/UFL.txt**. The proportional font the app draws with is
   Ubuntu-Light, bundled with egui under the same licence.
-- The **Support on Ko-fi** button in the About window uses Ko-fi's own button
-  image, provided by Ko-fi for supporters' links.
 
 ## Libraries
 

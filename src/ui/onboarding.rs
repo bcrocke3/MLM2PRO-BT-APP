@@ -92,6 +92,15 @@ pub(super) struct Feature {
     pub(super) action: Action,
 }
 
+/// The newest feature, on a card of its own above the others.
+pub(super) const VOICE_FEATURE: Feature = Feature {
+    title: "Spoken Shot Stats",
+    text: "Hear your numbers after each shot, and a reminder when the launch \
+           monitor is not armed.",
+    button: "Voice Settings",
+    action: Action::Jump(Page::Voice),
+};
+
 pub(super) const FEATURES: [Feature; 4] = [
     Feature {
         title: "Styles, Themes & Layouts",
@@ -238,7 +247,7 @@ pub(super) fn update(app: &mut AppShell, egui_ctx: &egui::Context, scale_percent
 }
 
 /// Default and minimum window size: wide enough that no row clips.
-const WINDOW_SIZE: [f32; 2] = [720.0, 620.0];
+const WINDOW_SIZE: [f32; 2] = [720.0, 700.0];
 const WINDOW_MIN_SIZE: [f32; 2] = [620.0, 520.0];
 /// Height kept free below the scrolling content for the footer.
 const FOOTER_H: f32 = 50.0;
@@ -847,12 +856,50 @@ fn feature_icon(ui: &mut egui::Ui, index: usize) {
     }
 }
 
-/// The What's New tab: the four feature cards in a 2x2 grid.
-fn whats_new(ui: &mut egui::Ui) -> Option<Action> {
+/// The voice card: full width, its button at the right of the title.
+fn voice_card(ui: &mut egui::Ui) -> Option<Action> {
     let palette = theme::Palette::of(ui.ctx());
     let tokens = theme::StyleTokens::of(ui.ctx());
     let mut chosen = None;
+    tokens.card_frame(&palette).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::hover());
+            ui.painter()
+                .rect_filled(rect, 9.0, blend(palette.card, palette.accent, 0.22));
+            super::voice::draw_speaker_icon(
+                ui.painter(),
+                egui::Rect::from_center_size(rect.center(), egui::vec2(22.0, 22.0)),
+                palette.accent,
+                true,
+            );
+            ui.label(
+                egui::RichText::new(VOICE_FEATURE.title)
+                    .size(15.0)
+                    .strong()
+                    .color(palette.strong),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.add(egui::Button::new(VOICE_FEATURE.button)).clicked() {
+                    chosen = Some(VOICE_FEATURE.action);
+                }
+            });
+        });
+        ui.add_space(4.0);
+        ui.add(
+            egui::Label::new(egui::RichText::new(VOICE_FEATURE.text).color(palette.text)).wrap(),
+        );
+    });
+    chosen
+}
+
+/// The What's New tab: the voice card, then the four others in a 2x2 grid.
+fn whats_new(ui: &mut egui::Ui) -> Option<Action> {
+    let palette = theme::Palette::of(ui.ctx());
+    let tokens = theme::StyleTokens::of(ui.ctx());
     let gap = 10.0;
+    let mut chosen = voice_card(ui);
+    ui.add_space(gap);
     let col_w = ((ui.available_width() - gap) / 2.0).floor();
     let card_h = 168.0;
     let frame = tokens.card_frame(&palette);
@@ -938,6 +985,7 @@ mod tests {
             ]
         );
         assert_eq!(FEATURES[3].button, "System Tray");
+        assert_eq!(VOICE_FEATURE.action, Action::Jump(Page::Voice));
     }
 
     #[test]
@@ -981,6 +1029,35 @@ mod tests {
                         room = ui.available_height() - FOOTER_H;
                         let top = ui.cursor().min.y;
                         look_and_feel(ui, look);
+                        content = ui.cursor().min.y - top;
+                    });
+                },
+            );
+        }
+        assert!(content <= room, "content {content} > room {room}");
+    }
+
+    #[test]
+    fn whats_new_fits_the_default_window() {
+        let ctx = egui::Context::default();
+        let mut content = 0.0;
+        let mut room = 0.0;
+        for _ in 0..2 {
+            let _ = ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(WINDOW_SIZE[0], WINDOW_SIZE[1]),
+                    )),
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        hero(ui, Tab::WhatsNew);
+                        ui.add_space(8.0);
+                        room = ui.available_height() - FOOTER_H;
+                        let top = ui.cursor().min.y;
+                        whats_new(ui);
                         content = ui.cursor().min.y - top;
                     });
                 },

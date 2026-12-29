@@ -204,7 +204,7 @@ The app reads **Settings.json** from the folder where the app itself (the **.exe
 1. Open **Settings** -> **Diagnostics** and click **Open Debug Console** to see the live log.
 2. To share a log file, find **appLog.log** in the app's data folder (see [Shot History & Your Files](shot-history.md)).
 3. Passwords and sensitive tokens are automatically hidden in the log, but take a quick look before posting it anywhere.
-4. Open an issue on the [GitHub Issues page](https://github.com/Duwaynef/MLM2PRO-BT-APP/issues) describing what you expected, what happened, your operating system, and your connection mode, and attach the log.
+4. Open an issue on the [GitHub Issues page](https://github.com/bcrocke3/MLM2PRO-BT-APP/issues) describing what you expected, what happened, your operating system, and your connection mode, and attach the log.
 
 ## FAQ
 

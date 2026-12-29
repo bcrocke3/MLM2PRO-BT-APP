@@ -2129,12 +2129,6 @@ fn banner_on_bg(
     });
 }
 
-/// Brand colours: the few that belong to someone else and are not themed.
-pub mod brand {
-    /// Ko-fi's blue, the support button's fill.
-    pub const KOFI_BLUE: eframe::egui::Color32 = eframe::egui::Color32::from_rgb(41, 171, 226);
-}
-
 /// The one letterbox colour behind every video and camera preview: the
 /// page colour pushed almost to black (pure black at High), so a frame's
 /// own picture stands out and every window agrees.

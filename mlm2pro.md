@@ -584,12 +584,6 @@ About the API secret.
 
 The secret is issued by Rapsodo for authorised connectors. This project does not document how to obtain it from other software.
 
-## Support my work
-If you like my work and want to support me, you can donate to me via ko-fi. I would be very grateful for your support.
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)
-](https://ko-fi.com/D1D8VL7RV)
-
 ## Reference
 **Here is a reference to the encryption class and the byte conversion class.**
 

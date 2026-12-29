@@ -11,7 +11,7 @@ This guide covers downloading and extracting the Linux build, making sure Blueto
 
 ## Step 1: Download and Extract
 
-1. Open the [Releases page](https://github.com/Duwaynef/MLM2PRO-BT-APP/releases) and download **mlm2pro-bt-app-linux-x86_64.tar.gz**.
+1. Open the [Releases page](https://github.com/bcrocke3/MLM2PRO-BT-APP/releases) and download **mlm2pro-bt-app-linux-x86_64.tar.gz**.
 2. Extract it. In a file manager, right-click it and choose **Extract Here**, or use a terminal:
 
 ```bash

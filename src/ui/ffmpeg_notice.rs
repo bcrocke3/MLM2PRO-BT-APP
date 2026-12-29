@@ -65,7 +65,7 @@ fn guide(os: &str) -> Guide {
             steps: &[("Install", "brew install ffmpeg")],
             link: (
                 "Mac guide",
-                "https://github.com/Duwaynef/MLM2PRO-BT-APP/blob/mlm2pro-linux/docs/install-macos.md",
+                "https://github.com/bcrocke3/MLM2PRO-BT-APP/blob/HEAD/docs/install-macos.md",
             ),
         },
         "windows" => Guide {
@@ -75,7 +75,7 @@ fn guide(os: &str) -> Guide {
             steps: &[("Install", "winget install Gyan.FFmpeg")],
             link: (
                 "Windows guide",
-                "https://github.com/Duwaynef/MLM2PRO-BT-APP/blob/mlm2pro-linux/docs/install-windows.md",
+                "https://github.com/bcrocke3/MLM2PRO-BT-APP/blob/HEAD/docs/install-windows.md",
             ),
         },
         _ => Guide {
@@ -89,7 +89,7 @@ fn guide(os: &str) -> Guide {
             ],
             link: (
                 "Linux guide",
-                "https://github.com/Duwaynef/MLM2PRO-BT-APP/blob/mlm2pro-linux/docs/install-linux.md",
+                "https://github.com/bcrocke3/MLM2PRO-BT-APP/blob/HEAD/docs/install-linux.md",
             ),
         },
     }
